@@ -1,4 +1,4 @@
-.PHONY: help start stop restart build install clean logs test ssh
+.PHONY: help start stop restart build install clean logs test ssh unit feature seed
 
 # Default target
 help:
@@ -24,7 +24,10 @@ help:
 	@echo "  make logs-app      - View frontend logs"
 	@echo "  make ssh engine    - SSH into backend container"
 	@echo "  make ssh app       - SSH into frontend container"
-	@echo "  make test-engine   - Run backend tests"
+	@echo "  make test engine   - Run all backend tests"
+	@echo "  make test engine unit - Run backend unit tests only"
+	@echo "  make test engine feature - Run backend feature tests only"
+	@echo "  make seed          - Seed test data (10 orgs, 20 users)"
 	@echo ""
 
 # Start all services
@@ -49,6 +52,12 @@ engine:
 	@:
 
 app:
+	@:
+
+unit:
+	@:
+
+feature:
 	@:
 
 # Stop all services
@@ -126,6 +135,23 @@ else
 endif
 
 # Run tests
-test-engine:
-	@echo "Running backend tests..."
+test:
+ifeq ($(filter engine,$(MAKECMDGOALS)),engine)
+ifeq ($(filter unit,$(MAKECMDGOALS)),unit)
+	@echo "Running backend unit tests..."
+	docker-compose exec engine php artisan test --testsuite=Unit
+else ifeq ($(filter feature,$(MAKECMDGOALS)),feature)
+	@echo "Running backend feature tests..."
+	docker-compose exec engine php artisan test --testsuite=Feature
+else
+	@echo "Running all backend tests..."
 	docker-compose exec engine php artisan test
+endif
+else
+	@echo "Usage: make test engine [unit|feature]"
+endif
+
+# Seed test data
+seed:
+	@echo "Seeding test data (10 organizations, 20 users)..."
+	docker-compose exec engine php artisan db:seed --class=TestDataSeeder

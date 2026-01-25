@@ -34,7 +34,8 @@ cpras-app/
 
 ## Quick Start
 
-See [SETUP.md](SETUP.md) for detailed installation and configuration instructions.
+- [SETUP.md](SETUP.md) - Installation and configuration instructions
+- [DEVELOPMENT.md](DEVELOPMENT.md) - Development guidelines and testing
 
 ## Access URLs
 
@@ -66,9 +67,14 @@ See [SETUP.md](SETUP.md) for detailed installation and configuration instruction
 - `make logs` - View all logs (follow mode)
 - `make logs-engine` - View backend logs
 - `make logs-app` - View frontend logs
+- `make seed` - Seed test data (10 orgs, 20 users)
 
-### Testing & Cleanup
-- `make test-engine` - Run backend tests
+### Testing
+- `make test engine` - Run all backend tests
+- `make test engine unit` - Run backend unit tests only
+- `make test engine feature` - Run backend feature tests only
+
+### Cleanup
 - `make clean` - Stop and remove containers, volumes
 
 ### Help
