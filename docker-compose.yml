@@ -1,0 +1,71 @@
+version: '3.8'
+
+services:
+  # MySQL Database
+  mysql:
+    image: mysql:8.0
+    container_name: cpras-mysql
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: cpras
+      MYSQL_USER: cpras_user
+      MYSQL_PASSWORD: cpras_password
+    volumes:
+      - ./docker/mysql/data:/var/lib/mysql
+    networks:
+      - cpras-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Laravel Backend
+  engine:
+    build:
+      context: ./engine
+      dockerfile: ../docker/engine/Dockerfile
+    container_name: cpras-engine
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./engine:/var/www/html
+    environment:
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_DATABASE=cpras
+      - DB_USERNAME=cpras_user
+      - DB_PASSWORD=cpras_password
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - cpras-network
+    command: php artisan serve --host=0.0.0.0 --port=8000
+
+  # Nuxt Frontend
+  client:
+    build:
+      context: ./client
+      dockerfile: ../docker/client/Dockerfile
+    container_name: cpras-client
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./client:/app
+      - /app/node_modules
+    environment:
+      - NUXT_PUBLIC_API_URL=http://cpras.engine.com:8000
+      - NUXT_HOST=0.0.0.0
+      - NUXT_PORT=3000
+    depends_on:
+      - engine
+    networks:
+      - cpras-network
+    command: npm run dev -- --host 0.0.0.0
+
+networks:
+  cpras-network:
+    driver: bridge
