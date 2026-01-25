@@ -43,14 +43,35 @@ See [SETUP.md](SETUP.md) for detailed installation and configuration instruction
 
 ## Available Commands
 
-- `make start all` - Start all services
-- `make start engine` - Start backend only
-- `make start app` - Start frontend only
+### Starting & Stopping
+- `make start all` - Start all services (MySQL, Laravel, Nuxt)
+- `make start engine` - Start backend only (MySQL + Laravel)
+- `make start app` - Start frontend only (Nuxt)
+- `make stop` - Stop all services
+- `make restart` - Restart all services
+- `make restart engine` - Restart backend only
+- `make restart app` - Restart frontend only
+
+### Building & Installing
+- `make build` - Build all Docker images
 - `make build engine` - Build backend Docker image
 - `make build app` - Build frontend Docker image
+- `make install` - Install all dependencies
 - `make install engine` - Install backend dependencies
 - `make install app` - Install frontend dependencies
-- `make stop` - Stop all services
+
+### Development
+- `make ssh engine` - SSH into backend container
+- `make ssh app` - SSH into frontend container
+- `make logs` - View all logs (follow mode)
+- `make logs-engine` - View backend logs
+- `make logs-app` - View frontend logs
+
+### Testing & Cleanup
+- `make test-engine` - Run backend tests
+- `make clean` - Stop and remove containers, volumes
+
+### Help
 - `make help` - Show all available commands
 
 ## Features

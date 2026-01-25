@@ -31,22 +31,15 @@ Add the following entries to your hosts file **as Administrator**:
 
 #### Backend Environment
 
-**Using Make:**
-```bash
-# The .env.example is already configured, just copy it
-cd engine
-cp .env.example .env
-cd ..
-```
+Copy the example environment file:
 
-**Or manually:**
 ```bash
 cd engine
 cp .env.example .env
 cd ..
 ```
 
-The `.env.example` already has all the correct values. You just need to generate the application key.
+The `.env.example` already has all the correct values configured (database, CORS, Sanctum). You just need to generate the application key later (Step 7).
 
 ### 4. Build Docker Images
 
@@ -487,14 +480,13 @@ make stop
 
 **Both .vue and Laravel files auto-reload** - no restart needed!
 
-## Next Steps
+## Verification Checklist
 
-After completing the setup successfully:
+After completing the setup, verify everything is working:
 
-1. ✓ Frontend shows "Successfully connected to backend API"
+1. ✓ Frontend at http://cpras.app.com:3000 shows "Successfully connected to backend API"
 2. ✓ Backend API health check returns `{"status":"ok"}`
 3. ✓ No CORS errors in browser console
+4. ✓ All containers are running: `docker-compose ps`
 
-You're ready to proceed to **Milestone 2: Backend - Authentication & Multi-tenancy Foundation**
-
-Refer to `milestones.md` for the next steps.
+Your development environment is now ready for building the application!
