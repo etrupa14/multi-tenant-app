@@ -12,10 +12,14 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->statefulApi();
+        // Apply CORS first, before everything
+        $middleware->use([
+            \App\Http\Middleware\Cors::class,
+        ]);
 
         $middleware->alias([
             'tenant' => \App\Http\Middleware\EnsureTenantContext::class,
+            'log.api' => \App\Http\Middleware\LogApiRequests::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

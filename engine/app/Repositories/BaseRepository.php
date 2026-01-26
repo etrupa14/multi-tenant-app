@@ -10,11 +10,16 @@ abstract class BaseRepository implements RepositoryInterface
     protected Model $model;
 
     /**
+     * Relations to eager load by default.
+     */
+    protected array $with = [];
+
+    /**
      * Get all records.
      */
     public function all(): mixed
     {
-        return $this->model->all();
+        return $this->model->with($this->with)->get();
     }
 
     /**
@@ -22,7 +27,15 @@ abstract class BaseRepository implements RepositoryInterface
      */
     public function find(int $id): mixed
     {
-        return $this->model->find($id);
+        return $this->model->with($this->with)->find($id);
+    }
+
+    /**
+     * Find a record by ID with specific relations.
+     */
+    public function findWith(int $id, array $relations): mixed
+    {
+        return $this->model->with($relations)->find($id);
     }
 
     /**
@@ -30,7 +43,9 @@ abstract class BaseRepository implements RepositoryInterface
      */
     public function create(array $data): mixed
     {
-        return $this->model->create($data);
+        $record = $this->model->create($data);
+
+        return $record->load($this->with);
     }
 
     /**

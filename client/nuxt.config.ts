@@ -3,7 +3,14 @@ export default defineNuxtConfig({
   compatibilityDate: '2024-04-03',
   devtools: { enabled: true },
 
-  modules: ['@pinia/nuxt'],
+  modules: ['@pinia/nuxt', '@nuxtjs/tailwindcss'],
+
+  components: [
+    {
+      path: '~/components',
+      pathPrefix: false,
+    },
+  ],
 
   runtimeConfig: {
     public: {
@@ -15,6 +22,10 @@ export default defineNuxtConfig({
     server: {
       host: '0.0.0.0',
       port: 3000,
+      allowedHosts: ['cpras.app.com', 'localhost'],
+      watch: {
+        usePolling: true,
+      },
       hmr: {
         clientPort: 3000,
       },

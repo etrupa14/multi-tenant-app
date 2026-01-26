@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\UserRole;
+use App\Models\Invoice;
 use App\Models\Organization;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -17,7 +18,7 @@ class TestDataSeeder extends Seeder
     {
         $password = Hash::make(env('TEST_DATA_PASSWORD', 'test123'));
 
-        // Create 10 organizations with users
+        // Create 10 organizations with users and invoices
         for ($i = 1; $i <= 10; $i++) {
             $organization = Organization::create([
                 'name' => "Organization {$i}",
@@ -39,6 +40,11 @@ class TestDataSeeder extends Seeder
                 'email' => "org_{$i}@cpras.com",
                 'password' => $password,
                 'role' => UserRole::ACCOUNTANT,
+            ]);
+
+            // Create 5 invoices for each organization
+            Invoice::factory()->count(5)->create([
+                'organization_id' => $organization->id,
             ]);
         }
     }

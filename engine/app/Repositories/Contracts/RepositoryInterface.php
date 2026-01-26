@@ -15,6 +15,11 @@ interface RepositoryInterface
     public function find(int $id): mixed;
 
     /**
+     * Find a record by ID with specific relations.
+     */
+    public function findWith(int $id, array $relations): mixed;
+
+    /**
      * Create a new record.
      */
     public function create(array $data): mixed;

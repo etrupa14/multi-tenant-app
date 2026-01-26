@@ -1,0 +1,26 @@
+<?php
+
+namespace Database\Factories;
+
+use Illuminate\Database\Eloquent\Factories\Factory;
+
+/**
+ * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Invoice>
+ */
+class InvoiceFactory extends Factory
+{
+    /**
+     * Define the model's default state.
+     *
+     * @return array<string, mixed>
+     */
+    public function definition(): array
+    {
+        return [
+            'organization_id' => \App\Models\Organization::factory(),
+            'vendor_name' => fake()->company(),
+            'amount' => fake()->randomFloat(2, 100, 50000),
+            'status' => fake()->randomElement(['pending', 'paid', 'cancelled']),
+        ];
+    }
+}

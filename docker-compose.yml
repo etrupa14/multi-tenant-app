@@ -60,6 +60,7 @@ services:
       - NUXT_PUBLIC_API_URL=http://cpras.engine.com:8000
       - NUXT_HOST=0.0.0.0
       - NUXT_PORT=3000
+      - CHOKIDAR_USEPOLLING=true
     depends_on:
       - engine
     networks:
