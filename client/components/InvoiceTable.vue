@@ -47,20 +47,22 @@
             >
               View
             </button>
-            <button
-              v-if="isAdmin"
-              class="text-indigo-600 hover:text-indigo-900"
-              @click="$emit('edit', invoice)"
-            >
-              Edit
-            </button>
-            <button
-              v-if="isAdmin"
-              class="text-red-600 hover:text-red-900"
-              @click="$emit('delete', invoice)"
-            >
-              Delete
-            </button>
+            <ClientOnly>
+              <button
+                v-if="isAdmin"
+                class="text-indigo-600 hover:text-indigo-900"
+                @click="$emit('edit', invoice)"
+              >
+                Edit
+              </button>
+              <button
+                v-if="isAdmin"
+                class="text-red-600 hover:text-red-900"
+                @click="$emit('delete', invoice)"
+              >
+                Delete
+              </button>
+            </ClientOnly>
           </td>
         </tr>
         <tr v-if="invoices.length === 0">

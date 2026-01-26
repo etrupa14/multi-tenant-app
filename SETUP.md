@@ -123,14 +123,38 @@ exit
 docker-compose exec engine php artisan migrate
 ```
 
-### 9. Verify Installation
+### 9. Seed Test Data (Optional but Recommended)
+
+Seed the database with test organizations, users, and invoices:
+
+**Using Make:**
+```bash
+make seed
+```
+
+**Or using Docker Compose:**
+```bash
+docker-compose exec engine php artisan db:seed --class=TestDataSeeder
+```
+
+This creates:
+- 10 organizations (Organization 1-10)
+- 20 users (10 admins, 10 accountants)
+- 50 invoices (5 per organization)
+
+**Test Credentials:**
+- Admin: `admin_1@cpras.com` / `test123`
+- Accountant: `org_1@cpras.com` / `test123`
+
+### 10. Verify Installation
 
 Open your browser and test:
 
 1. **Frontend**: http://cpras.app.com:3000
-   - You should see "CPRAS - Multitenant SaaS Billing System"
-   - You should see "API Connection Test" section
-   - Status should show: **"✓ Successfully connected to backend API"**
+   - You should see the login page
+   - Login with `admin_1@cpras.com` / `test123`
+   - You should see the Dashboard with recent invoices
+   - Navigate to "Invoices" to see full invoice list
 
 2. **Backend API Health** (using curl or browser):
    ```bash
@@ -245,10 +269,14 @@ docker-compose exec engine php artisan migrate:rollback
 ### Testing
 ```bash
 # Using Make
-make test-engine
+make test engine              # Run all backend tests
+make test engine unit         # Run unit tests only
+make test engine feature      # Run feature tests only
 
 # Using Docker Compose
 docker-compose exec engine php artisan test
+docker-compose exec engine php artisan test --testsuite=Unit
+docker-compose exec engine php artisan test --testsuite=Feature
 docker-compose exec engine php artisan test --filter=TestName
 ```
 
@@ -484,9 +512,14 @@ make stop
 
 After completing the setup, verify everything is working:
 
-1. ✓ Frontend at http://cpras.app.com:3000 shows "Successfully connected to backend API"
-2. ✓ Backend API health check returns `{"status":"ok"}`
-3. ✓ No CORS errors in browser console
-4. ✓ All containers are running: `docker-compose ps`
+1. ✓ Frontend at http://cpras.app.com:3000 shows the login page
+2. ✓ Can log in with `admin_1@cpras.com` / `test123`
+3. ✓ Dashboard shows recent invoices
+4. ✓ Can navigate to Invoices page
+5. ✓ Admin users can create/edit/delete invoices
+6. ✓ Accountant users (`org_1@cpras.com`) have read-only access
+7. ✓ Backend API health check returns `{"status":"ok"}`
+8. ✓ No CORS errors in browser console
+9. ✓ All containers are running: `docker-compose ps`
 
-Your development environment is now ready for building the application!
+Your development environment is now ready!

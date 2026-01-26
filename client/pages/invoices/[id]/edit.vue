@@ -57,13 +57,12 @@
 import type { InvoiceFormData } from '~/types/invoice'
 
 definePageMeta({
-  middleware: 'auth',
+  middleware: ['auth', 'admin'],
   layout: 'default',
 })
 
 const route = useRoute()
 const router = useRouter()
-const authStore = useAuthStore()
 const invoiceStore = useInvoiceStore()
 
 const invoiceId = computed(() => Number(route.params.id))
@@ -72,13 +71,8 @@ const notFound = ref(false)
 const serverError = ref('')
 const initialData = ref<Partial<InvoiceFormData>>({})
 
-// Check if user is admin and fetch invoice
+// Fetch invoice on mount
 onMounted(async () => {
-  if (!authStore.isAdmin) {
-    router.push('/invoices')
-    return
-  }
-
   const result = await invoiceStore.fetchInvoice(invoiceId.value)
 
   if (result.success && result.data) {

@@ -35,22 +35,14 @@
 import type { InvoiceFormData } from '~/types/invoice'
 
 definePageMeta({
-  middleware: 'auth',
+  middleware: ['auth', 'admin'],
   layout: 'default',
 })
 
 const router = useRouter()
-const authStore = useAuthStore()
 const invoiceStore = useInvoiceStore()
 
 const serverError = ref('')
-
-// Check if user is admin
-onMounted(() => {
-  if (!authStore.isAdmin) {
-    router.push('/invoices')
-  }
-})
 
 const handleSubmit = async (data: InvoiceFormData) => {
   serverError.value = ''

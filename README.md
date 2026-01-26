@@ -15,6 +15,8 @@ A billing platform where multiple government agencies (tenants) can log in, mana
 - Vue 3 (Composition API)
 - Pinia (State Management)
 - TypeScript
+- Tailwind CSS
+- VeeValidate (Form Validation)
 
 ### Infrastructure
 - Docker & Docker Compose
@@ -85,6 +87,25 @@ cpras-app/
 - Multi-tenant architecture with complete data isolation
 - Role-based access control (Admin, Accountant)
 - RESTful API with Laravel Sanctum authentication
+- Service layer architecture for business logic
 - CORS-enabled communication between frontend and backend
 - Repository pattern with SOLID principles
 - Modern Vue 3 Composition API frontend
+- Invoice management with CRUD operations
+- Pagination, filtering, and sorting
+- Form validation with VeeValidate
+- Profile dropdown with account information
+
+## Test Credentials
+
+After seeding the database (`make seed`), you can log in with:
+
+**Admin Users:**
+- Email: `admin_1@cpras.com` (or admin_2, admin_3, etc. up to admin_10)
+- Password: `test123`
+- Access: Full CRUD operations on invoices
+
+**Accountant Users:**
+- Email: `org_1@cpras.com` (or org_2, org_3, etc. up to org_10)
+- Password: `test123`
+- Access: Read-only access to invoices

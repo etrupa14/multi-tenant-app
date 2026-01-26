@@ -7,32 +7,43 @@
 The backend follows SOLID principles and uses a repository pattern for data access.
 
 **Key Patterns:**
+- **Service Layer**: Business logic sits between controllers and repositories
 - **Repository Pattern**: All data access goes through repository interfaces
 - **Multi-tenancy**: Global scopes automatically filter data by organization
 - **Enum-based Roles**: Use `UserRole` enum instead of magic strings
 - **Form Requests**: Validate API inputs with dedicated request classes
 - **API Resources**: Transform models to JSON responses using Eloquent Resources
+- **Eager Loading**: Prevent N+1 queries with automatic relationship loading
+- **API Logging**: Request/response logging middleware for debugging
 
 **Directory Structure:**
 ```
 engine/
 ├── app/
-│   ├── Enums/           # Enums (UserRole, etc.)
+│   ├── Enums/           # Enums (UserRole, InvoiceStatus)
+│   ├── Helpers/         # Helper classes (ApiResponse)
 │   ├── Http/
-│   │   ├── Controllers/ # API Controllers
-│   │   ├── Middleware/  # Custom middleware (tenant, etc.)
-│   │   └── Requests/    # Form Request validation
+│   │   ├── Controllers/ # API Controllers (slim, delegate to services)
+│   │   ├── Middleware/  # Custom middleware (LogApiRequests, Cors, etc.)
+│   │   ├── Requests/    # Form Request validation
+│   │   └── Resources/   # Eloquent API Resources
 │   ├── Models/          # Eloquent models
 │   │   ├── Scopes/      # Global scopes (TenantScope)
 │   │   └── Traits/      # Model traits (BelongsToTenant)
-│   └── Repositories/    # Data access layer
-│       └── Contracts/   # Repository interfaces
+│   ├── Repositories/    # Data access layer
+│   │   └── Contracts/   # Repository interfaces
+│   └── Services/        # Business logic layer
+│       └── Contracts/   # Service interfaces
 ├── database/
 │   ├── factories/       # Model factories for testing
-│   └── migrations/      # Database migrations
+│   ├── migrations/      # Database migrations
+│   └── seeders/         # Database seeders (TestDataSeeder)
+├── storage/
+│   └── logs/
+│       └── api.log      # API request/response logs
 └── tests/
     ├── Feature/         # Integration/API tests
-    └── Unit/            # Unit tests
+    └── Unit/            # Unit tests (models, services)
 ```
 
 ### Frontend (Nuxt)
@@ -41,8 +52,33 @@ The frontend uses Vue 3 Composition API with Pinia for state management.
 
 **Key Patterns:**
 - **Composition API**: Use `<script setup>` syntax
-- **Pinia Stores**: Centralized state management
+- **Pinia Stores**: Centralized state management (auth, invoice)
 - **TypeScript**: Type-safe API calls and state
+- **VeeValidate**: Form validation with @vee-validate/rules
+- **Tailwind CSS**: Utility-first CSS framework
+- **Component Architecture**: Reusable base UI components
+- **Layouts**: Guest layout for login, default layout for authenticated pages
+- **Middleware**: Auth middleware for route protection
+
+**Directory Structure:**
+```
+client/
+├── components/
+│   ├── ui/              # Base UI components (BaseButton, BaseInput, etc.)
+│   └── invoice/         # Invoice-specific components
+├── composables/         # Composable functions (useApi)
+├── layouts/
+│   ├── default.vue      # Authenticated layout (with nav)
+│   └── guest.vue        # Guest layout (login page)
+├── middleware/          # Route middleware (auth.ts)
+├── pages/
+│   ├── dashboard.vue    # Dashboard with recent invoices
+│   ├── login.vue        # Login page
+│   └── invoices/        # Invoice CRUD pages
+├── plugins/             # Nuxt plugins (vee-validate.ts)
+├── stores/              # Pinia stores (auth.ts, invoice.ts)
+└── types/               # TypeScript type definitions
+```
 
 ## Testing
 
@@ -196,7 +232,12 @@ This creates:
 - 20 users total:
   - 10 admin users: `admin_1@cpras.com` to `admin_10@cpras.com`
   - 10 accountant users: `org_1@cpras.com` to `org_10@cpras.com`
+- 50 invoices (5 per organization with random vendors and amounts)
 - Default password: `test123` (configured in `.env` as `TEST_DATA_PASSWORD`)
+
+**Test User Access:**
+- **Admins** can create, edit, and delete invoices
+- **Accountants** have read-only access (no create/edit/delete buttons)
 
 **Or manually:**
 ```bash
@@ -209,6 +250,96 @@ php artisan db:seed --class=TestDataSeeder
 ```bash
 make ssh engine
 php artisan make:model ModelName -mf  # with migration and factory
+```
+
+## Service Layer Architecture
+
+The backend follows a **Controller → Service → Repository → Model** architecture:
+
+```
+Request → Controller → Service → Repository → Model → Database
+                ↓           ↓          ↓
+           Validation   Business   Data Access
+                        Logic
+```
+
+### Creating a Service
+
+**1. Create Service Interface:**
+```php
+// app/Services/Contracts/YourServiceInterface.php
+namespace App\Services\Contracts;
+
+interface YourServiceInterface
+{
+    public function doSomething(array $data): mixed;
+}
+```
+
+**2. Implement Service:**
+```php
+// app/Services/YourService.php
+namespace App\Services;
+
+use App\Services\Contracts\YourServiceInterface;
+use App\Repositories\Contracts\YourRepositoryInterface;
+
+class YourService implements YourServiceInterface
+{
+    public function __construct(
+        private YourRepositoryInterface $repository
+    ) {}
+
+    public function doSomething(array $data): mixed
+    {
+        // Business logic here
+        return $this->repository->create($data);
+    }
+}
+```
+
+**3. Register in AppServiceProvider:**
+```php
+$this->app->bind(
+    \App\Services\Contracts\YourServiceInterface::class,
+    \App\Services\YourService::class
+);
+```
+
+**4. Use in Controller:**
+```php
+class YourController extends Controller
+{
+    public function __construct(
+        private YourServiceInterface $service
+    ) {}
+
+    public function store(Request $request)
+    {
+        $result = $this->service->doSomething($request->validated());
+        return ApiResponse::created($result);
+    }
+}
+```
+
+### API Response Helper
+
+Use the `ApiResponse` helper for consistent API responses:
+
+```php
+use App\Helpers\ApiResponse;
+
+// Success responses
+return ApiResponse::success($data, 'Message', 200);
+return ApiResponse::created($data, 'Created successfully');
+return ApiResponse::noContent();
+
+// Error responses
+return ApiResponse::error('Error message', 500);
+return ApiResponse::notFound('Resource not found');
+return ApiResponse::unauthorized('Unauthorized');
+return ApiResponse::forbidden('Forbidden');
+return ApiResponse::validationError($errors);
 ```
 
 ## Multi-tenancy Guidelines
@@ -249,6 +380,140 @@ public function test_tenant_isolation(): void
     // Should only see org1 records
     $this->assertTrue($records->every(fn($r) => $r->organization_id === $org1->id));
 }
+```
+
+## Frontend Development Patterns
+
+### Creating Pages
+
+**Guest Pages (no authentication):**
+```vue
+<template>
+  <div>
+    <!-- Page content -->
+  </div>
+</template>
+
+<script setup lang="ts">
+definePageMeta({
+  layout: 'guest',  // Use guest layout (no navigation)
+})
+</script>
+```
+
+**Authenticated Pages:**
+```vue
+<template>
+  <div>
+    <!-- Page content -->
+  </div>
+</template>
+
+<script setup lang="ts">
+definePageMeta({
+  middleware: 'auth',    // Require authentication
+  layout: 'default',     // Use default layout (with navigation)
+})
+</script>
+```
+
+### Form Validation with VeeValidate
+
+```vue
+<template>
+  <Form @submit="handleSubmit">
+    <Field
+      name="email"
+      type="email"
+      rules="required|email"
+    />
+    <ErrorMessage name="email" class="text-red-500" />
+
+    <Field
+      name="amount"
+      type="number"
+      rules="required|min_value:0"
+    />
+    <ErrorMessage name="amount" class="text-red-500" />
+
+    <button type="submit">Submit</button>
+  </Form>
+</template>
+
+<script setup lang="ts">
+import { Form, Field, ErrorMessage } from 'vee-validate'
+
+const handleSubmit = (values: any) => {
+  // Form is valid, handle submission
+  console.log(values)
+}
+</script>
+```
+
+**Available Validation Rules:**
+- `required` - Field is required
+- `email` - Must be valid email
+- `min:6` - Minimum length
+- `max:255` - Maximum length
+- `min_value:0` - Minimum numeric value
+- `numeric` - Must be numeric
+
+### Using Pinia Stores
+
+```vue
+<script setup lang="ts">
+const authStore = useAuthStore()
+const invoiceStore = useInvoiceStore()
+
+// Access state
+const user = authStore.user
+const invoices = invoiceStore.invoices
+
+// Access getters
+const isAdmin = authStore.isAdmin
+
+// Call actions
+onMounted(async () => {
+  await invoiceStore.fetchInvoices()
+})
+</script>
+```
+
+### Role-Based UI Rendering
+
+**Hide elements for specific roles:**
+```vue
+<template>
+  <!-- Only show for admin users -->
+  <ClientOnly>
+    <button v-if="authStore.isAdmin">
+      Create Invoice
+    </button>
+  </ClientOnly>
+
+  <!-- Show for authenticated users -->
+  <div v-if="authStore.isAuthenticated">
+    Welcome, {{ authStore.user?.name }}
+  </div>
+</template>
+```
+
+**Note:** Wrap auth-dependent UI in `<ClientOnly>` to prevent SSR hydration issues.
+
+### API Calls
+
+```typescript
+// Using the composable
+const { data, error } = await useApi<Invoice>('/api/invoices/1')
+
+// With POST request
+const response = await $fetch('/api/invoices', {
+  method: 'POST',
+  headers: {
+    Authorization: `Bearer ${authStore.token}`,
+  },
+  body: { vendor_name: 'Test', amount: 100 },
+})
 ```
 
 ## Code Style
