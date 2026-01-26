@@ -121,6 +121,14 @@ const handleLogout = async () => {
   router.push('/login')
 }
 
+// Close dropdown when clicking outside
+const handleClickOutside = (event: MouseEvent) => {
+  const target = event.target as HTMLElement
+  if (!target.closest('.relative')) {
+    showProfileMenu.value = false
+  }
+}
+
 // Initialize auth and set up click outside handler
 onMounted(async () => {
   // Ensure auth is initialized
@@ -128,16 +136,12 @@ onMounted(async () => {
     await authStore.fetchUser()
   }
 
-  // Close dropdown when clicking outside
-  const handleClickOutside = (event: MouseEvent) => {
-    const target = event.target as HTMLElement
-    if (!target.closest('.relative')) {
-      showProfileMenu.value = false
-    }
-  }
+  // Add click outside listener
   document.addEventListener('click', handleClickOutside)
-  onUnmounted(() => {
-    document.removeEventListener('click', handleClickOutside)
-  })
+})
+
+// Cleanup on unmount
+onUnmounted(() => {
+  document.removeEventListener('click', handleClickOutside)
 })
 </script>
