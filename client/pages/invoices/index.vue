@@ -56,7 +56,10 @@
       <div v-if="selectedInvoice" class="space-y-4">
         <div>
           <label class="block text-sm font-medium text-gray-500">Vendor</label>
-          <p class="mt-1 text-sm text-gray-900">{{ selectedInvoice.vendor_name }}</p>
+          <p class="mt-1 text-sm text-gray-900">{{ selectedInvoice.vendor?.name || 'N/A' }}</p>
+          <p v-if="selectedInvoice.vendor?.contact_email" class="mt-1 text-xs text-gray-500">
+            {{ selectedInvoice.vendor.contact_email }}
+          </p>
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-500">Amount</label>

@@ -2,18 +2,19 @@
   <Form class="space-y-4" @submit="handleSubmit">
     <Field
       v-slot="{ field, errorMessage }"
-      name="vendor_name"
+      name="vendor_id"
       rules="required"
-      :model-value="form.vendor_name"
+      :model-value="form.vendor_id"
     >
-      <BaseInput
+      <VendorSearchSelect
         v-bind="field"
-        id="vendor_name"
-        v-model="form.vendor_name"
-        label="Vendor Name"
-        placeholder="Enter vendor name"
+        id="vendor_id"
+        v-model="form.vendor_id"
+        label="Vendor"
+        placeholder="Search for a vendor..."
         required
         :error="errorMessage"
+        :initial-vendor="initialVendor"
       />
     </Field>
 
@@ -89,9 +90,16 @@ const emit = defineEmits<{
 }>()
 
 const form = reactive<InvoiceFormData>({
-  vendor_name: props.initialData?.vendor_name || '',
+  vendor_id: props.initialData?.vendor_id || 0,
   amount: props.initialData?.amount || '',
   status: props.initialData?.status || 'pending',
+})
+
+const initialVendor = computed(() => {
+  if (props.initialData && 'vendor' in props.initialData) {
+    return (props.initialData as any).vendor || null
+  }
+  return null
 })
 
 const statusOptions = [
@@ -103,7 +111,7 @@ const statusOptions = [
 // Watch for initialData changes (for edit mode)
 watch(() => props.initialData, (newData) => {
   if (newData) {
-    form.vendor_name = newData.vendor_name || ''
+    form.vendor_id = newData.vendor_id || 0
     form.amount = newData.amount || ''
     form.status = newData.status || 'pending'
   }

@@ -16,7 +16,8 @@ class InvoiceResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'vendor_name' => $this->vendor_name,
+            'vendor_id' => $this->vendor_id,
+            'vendor' => new VendorResource($this->whenLoaded('vendor')),
             'amount' => $this->amount,
             'status' => $this->status,
             'organization' => new OrganizationResource($this->whenLoaded('organization')),

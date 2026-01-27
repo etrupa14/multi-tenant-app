@@ -38,7 +38,7 @@ export const useInvoiceStore = defineStore('invoice', {
         const params = new URLSearchParams()
 
         if (filters.status) params.append('status', filters.status)
-        if (filters.vendor_name) params.append('vendor_name', filters.vendor_name)
+        if (filters.vendor_id) params.append('vendor_id', filters.vendor_id.toString())
         if (filters.per_page) params.append('per_page', filters.per_page.toString())
         if (filters.page) params.append('page', filters.page.toString())
 

@@ -22,6 +22,11 @@ class AppServiceProvider extends ServiceProvider
             \App\Repositories\InvoiceRepository::class
         );
 
+        $this->app->bind(
+            \App\Repositories\Contracts\VendorRepositoryInterface::class,
+            \App\Repositories\VendorRepository::class
+        );
+
         // Service bindings
         $this->app->bind(
             \App\Services\Contracts\AuthServiceInterface::class,
@@ -31,6 +36,11 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             \App\Services\Contracts\InvoiceServiceInterface::class,
             \App\Services\InvoiceService::class
+        );
+
+        $this->app->bind(
+            \App\Services\Contracts\VendorServiceInterface::class,
+            \App\Services\VendorService::class
         );
     }
 

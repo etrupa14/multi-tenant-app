@@ -18,7 +18,7 @@
           <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
             Created
           </th>
-          <th scope="col" class="relative px-6 py-3">
+          <th v-if="showActions" scope="col" class="relative px-6 py-3">
             <span class="sr-only">Actions</span>
           </th>
         </tr>
@@ -29,7 +29,7 @@
             #{{ invoice.id }}
           </td>
           <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-            {{ invoice.vendor_name }}
+            {{ invoice.vendor?.name || 'N/A' }}
           </td>
           <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
             ${{ formatAmount(invoice.amount) }}
@@ -40,7 +40,7 @@
           <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
             {{ formatDate(invoice.created_at) }}
           </td>
-          <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+          <td v-if="showActions" class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
             <button
               class="text-indigo-600 hover:text-indigo-900"
               @click="$emit('view', invoice)"
@@ -81,9 +81,12 @@ import type { Invoice } from '~/types/invoice'
 interface Props {
   invoices: Invoice[]
   isAdmin: boolean
+  showActions?: boolean
 }
 
-defineProps<Props>()
+const props = withDefaults(defineProps<Props>(), {
+  showActions: true,
+})
 
 defineEmits<{
   view: [invoice: Invoice]

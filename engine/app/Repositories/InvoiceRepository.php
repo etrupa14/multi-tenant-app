@@ -11,7 +11,7 @@ class InvoiceRepository extends BaseRepository implements InvoiceRepositoryInter
     /**
      * Relations to eager load by default.
      */
-    protected array $with = ['organization'];
+    protected array $with = ['organization', 'vendor'];
 
     public function __construct(Invoice $model)
     {
@@ -29,8 +29,8 @@ class InvoiceRepository extends BaseRepository implements InvoiceRepositoryInter
             $query->where('status', $filters['status']);
         }
 
-        if (isset($filters['vendor_name'])) {
-            $query->where('vendor_name', 'like', '%' . $filters['vendor_name'] . '%');
+        if (isset($filters['vendor_id'])) {
+            $query->where('vendor_id', $filters['vendor_id']);
         }
 
         return $query->latest()->paginate($perPage);

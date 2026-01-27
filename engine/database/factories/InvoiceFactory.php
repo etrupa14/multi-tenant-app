@@ -18,7 +18,7 @@ class InvoiceFactory extends Factory
     {
         return [
             'organization_id' => \App\Models\Organization::factory(),
-            'vendor_name' => fake()->company(),
+            'vendor_id' => \App\Models\Vendor::factory(),
             'amount' => fake()->randomFloat(2, 100, 50000),
             'status' => fake()->randomElement(['pending', 'paid', 'cancelled']),
         ];

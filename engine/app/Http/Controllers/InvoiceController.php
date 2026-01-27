@@ -8,7 +8,6 @@ use App\Http\Resources\InvoiceResource;
 use App\Services\Contracts\InvoiceServiceInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class InvoiceController extends Controller
 {
@@ -19,14 +18,14 @@ class InvoiceController extends Controller
     /**
      * Display a listing of invoices with pagination
      */
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(Request $request): JsonResponse
     {
-        $filters = $request->only(['status', 'vendor_name']);
+        $filters = $request->only(['status', 'vendor_id']);
         $perPage = $request->input('per_page', 15);
 
         $invoices = $this->invoiceService->getPaginatedInvoices($filters, $perPage);
 
-        return InvoiceResource::collection($invoices);
+        return InvoiceResource::collection($invoices)->response();
     }
 
     /**

@@ -1,6 +1,12 @@
 export interface Invoice {
   id: number
-  vendor_name: string
+  vendor_id: number
+  vendor?: {
+    id: number
+    name: string
+    contact_email: string | null
+    contact_phone: string | null
+  }
   amount: string
   status: 'pending' | 'paid' | 'cancelled'
   organization?: {
@@ -12,7 +18,7 @@ export interface Invoice {
 }
 
 export interface InvoiceFormData {
-  vendor_name: string
+  vendor_id: number
   amount: number | string
   status: 'pending' | 'paid' | 'cancelled'
 }
@@ -37,7 +43,7 @@ export interface PaginatedResponse<T> {
 
 export interface InvoiceFilters {
   status?: string
-  vendor_name?: string
+  vendor_id?: number
   per_page?: number
   page?: number
 }

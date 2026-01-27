@@ -77,7 +77,8 @@ onMounted(async () => {
 
   if (result.success && result.data) {
     initialData.value = {
-      vendor_name: result.data.vendor_name,
+      vendor_id: result.data.vendor_id,
+      vendor: result.data.vendor,
       amount: result.data.amount,
       status: result.data.status,
     }

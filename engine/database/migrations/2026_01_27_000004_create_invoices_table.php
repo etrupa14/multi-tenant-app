@@ -14,13 +14,12 @@ return new class extends Migration
         Schema::create('invoices', function (Blueprint $table) {
             $table->id();
             $table->foreignId('organization_id')->constrained()->onDelete('cascade');
-            $table->string('vendor_name');
+            $table->foreignId('vendor_id')->constrained()->onDelete('restrict');
             $table->decimal('amount', 15, 2);
             $table->enum('status', ['pending', 'paid', 'cancelled'])->default('pending');
             $table->timestamps();
 
-            // Index for performance
-            $table->index(['organization_id', 'status']);
+            $table->index(['organization_id', 'vendor_id']);
         });
     }
 

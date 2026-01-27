@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Models\Invoice;
 use App\Models\Organization;
 use App\Models\User;
+use App\Models\Vendor;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -42,10 +43,34 @@ class TestDataSeeder extends Seeder
                 'role' => UserRole::ACCOUNTANT,
             ]);
 
+            // Create 3-5 vendors for each organization
+            $vendors = [];
+            $vendorNames = [
+                'Acme Corporation',
+                'Global Services Ltd',
+                'TechVendor Inc',
+                'Premium Supplies Co',
+                'Elite Solutions',
+            ];
+
+            foreach (array_slice($vendorNames, 0, rand(3, 5)) as $vendorName) {
+                $vendors[] = Vendor::create([
+                    'organization_id' => $organization->id,
+                    'name' => $vendorName,
+                    'contact_email' => strtolower(str_replace(' ', '', $vendorName)) . '@example.com',
+                    'contact_phone' => fake()->phoneNumber(),
+                ]);
+            }
+
             // Create 5 invoices for each organization
-            Invoice::factory()->count(5)->create([
-                'organization_id' => $organization->id,
-            ]);
+            foreach (range(1, 5) as $j) {
+                Invoice::create([
+                    'organization_id' => $organization->id,
+                    'vendor_id' => $vendors[array_rand($vendors)]->id,
+                    'amount' => fake()->randomFloat(2, 100, 50000),
+                    'status' => fake()->randomElement(['pending', 'paid', 'cancelled']),
+                ]);
+            }
         }
     }
 }

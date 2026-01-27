@@ -18,7 +18,7 @@ class Invoice extends Model
      */
     protected $fillable = [
         'organization_id',
-        'vendor_name',
+        'vendor_id',
         'amount',
         'status',
     ];
@@ -33,5 +33,13 @@ class Invoice extends Model
         return [
             'amount' => 'decimal:2',
         ];
+    }
+
+    /**
+     * Get the vendor that owns the invoice.
+     */
+    public function vendor(): BelongsTo
+    {
+        return $this->belongsTo(Vendor::class);
     }
 }

@@ -1,4 +1,4 @@
-.PHONY: help start stop restart build install clean logs test ssh unit feature seed
+.PHONY: help start stop restart build install clean logs test ssh unit feature seed db-fresh
 
 # Default target
 help:
@@ -20,14 +20,16 @@ help:
 	@echo "  make install app   - Install frontend dependencies only"
 	@echo "  make clean         - Stop and remove containers, volumes"
 	@echo "  make logs          - View logs from all services"
-	@echo "  make logs-engine   - View backend logs"
-	@echo "  make logs-app      - View frontend logs"
+	@echo "  make logs engine   - View backend logs only"
+	@echo "  make logs app      - View frontend logs only"
+	@echo "  make logs all      - View all logs"
 	@echo "  make ssh engine    - SSH into backend container"
 	@echo "  make ssh app       - SSH into frontend container"
 	@echo "  make test engine   - Run all backend tests"
 	@echo "  make test engine unit - Run backend unit tests only"
 	@echo "  make test engine feature - Run backend feature tests only"
 	@echo "  make seed          - Seed test data (10 orgs, 20 users)"
+	@echo "  make db-fresh      - Drop database, recreate, run migrations + seed"
 	@echo ""
 
 # Start all services
@@ -114,7 +116,19 @@ clean:
 
 # View logs
 logs:
+ifeq ($(filter engine,$(MAKECMDGOALS)),engine)
+	@echo "Viewing backend logs..."
+	docker-compose logs -f engine
+else ifeq ($(filter app,$(MAKECMDGOALS)),app)
+	@echo "Viewing frontend logs..."
+	docker-compose logs -f client
+else ifeq ($(filter all,$(MAKECMDGOALS)),all)
+	@echo "Viewing all logs..."
 	docker-compose logs -f
+else
+	@echo "Viewing all logs..."
+	docker-compose logs -f
+endif
 
 logs-engine:
 	docker-compose logs -f engine
@@ -155,3 +169,13 @@ endif
 seed:
 	@echo "Seeding test data (10 organizations, 20 users)..."
 	docker-compose exec engine php artisan db:seed --class=TestDataSeeder
+
+# Fresh database (drop, recreate, migrate, seed)
+db-fresh:
+	@echo "Dropping and recreating database..."
+	docker-compose exec mysql mysql -u root -proot -e "DROP DATABASE IF EXISTS cpras; CREATE DATABASE cpras;"
+	@echo "Running migrations..."
+	docker-compose exec engine php artisan migrate
+	@echo "Seeding test data..."
+	docker-compose exec engine php artisan db:seed --class=TestDataSeeder
+	@echo "Database fresh complete!"

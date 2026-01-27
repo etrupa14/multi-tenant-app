@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\VendorController;
 use Illuminate\Support\Facades\Route;
 
 // Health check route
@@ -20,5 +21,9 @@ Route::middleware(['log.api'])->group(function () {
 
         // Invoice routes
         Route::apiResource('invoices', InvoiceController::class);
+
+        // Vendor routes
+        Route::get('vendors/search', [VendorController::class, 'search']);
+        Route::apiResource('vendors', VendorController::class);
     });
 });
