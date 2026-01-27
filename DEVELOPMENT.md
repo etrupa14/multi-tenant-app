@@ -232,11 +232,12 @@ This creates:
 - 20 users total:
   - 10 admin users: `admin_1@cpras.com` to `admin_10@cpras.com`
   - 10 accountant users: `org_1@cpras.com` to `org_10@cpras.com`
+- 30-50 vendors (3-5 per organization)
 - 50 invoices (5 per organization with random vendors and amounts)
 - Default password: `test123` (configured in `.env` as `TEST_DATA_PASSWORD`)
 
 **Test User Access:**
-- **Admins** can create, edit, and delete invoices
+- **Admins** can create, edit, and delete invoices and vendors
 - **Accountants** have read-only access (no create/edit/delete buttons)
 
 **Or manually:**
@@ -244,6 +245,25 @@ This creates:
 make ssh engine
 php artisan db:seed --class=TestDataSeeder
 ```
+
+### Resetting the Database
+
+When you need to completely reset the database (drop, recreate, migrate, and seed):
+
+```bash
+make db-fresh
+```
+
+This command:
+1. Drops the `cpras` database
+2. Creates a new empty `cpras` database
+3. Runs all migrations
+4. Seeds test data
+
+**Use this when:**
+- You want to start with a clean slate during development
+- Migration changes require a fresh database
+- You need to test the full database setup from scratch
 
 ### Creating Models
 

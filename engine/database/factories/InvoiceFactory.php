@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\InvoiceStatus;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -20,7 +21,7 @@ class InvoiceFactory extends Factory
             'organization_id' => \App\Models\Organization::factory(),
             'vendor_id' => \App\Models\Vendor::factory(),
             'amount' => fake()->randomFloat(2, 100, 50000),
-            'status' => fake()->randomElement(['pending', 'paid', 'cancelled']),
+            'status' => fake()->randomElement(InvoiceStatus::cases()),
         ];
     }
 }

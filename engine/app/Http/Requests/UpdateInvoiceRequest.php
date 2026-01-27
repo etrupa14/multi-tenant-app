@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\InvoiceStatus;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateInvoiceRequest extends FormRequest
 {
@@ -24,7 +26,7 @@ class UpdateInvoiceRequest extends FormRequest
         return [
             'vendor_id' => ['sometimes', 'exists:vendors,id'],
             'amount' => ['sometimes', 'numeric', 'min:0.01'],
-            'status' => ['sometimes', 'in:pending,paid,cancelled'],
+            'status' => ['sometimes', Rule::enum(InvoiceStatus::class)],
         ];
     }
 }

@@ -8,6 +8,17 @@ use Symfony\Component\HttpFoundation\Response;
 
 class Cors
 {
+    private const ALLOWED_ORIGINS = [
+        'http://cpras.app.com:3000',
+        'http://localhost:3000',
+    ];
+
+    private const CORS_HEADERS = [
+        'Access-Control-Allow-Methods' => 'GET, POST, PUT, DELETE, OPTIONS',
+        'Access-Control-Allow-Headers' => 'Content-Type, Authorization, X-Requested-With, Accept',
+        'Access-Control-Allow-Credentials' => 'true',
+    ];
+
     /**
      * Handle an incoming request.
      *
@@ -15,33 +26,30 @@ class Cors
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $allowedOrigins = [
-            'http://cpras.app.com:3000',
-            'http://localhost:3000',
-        ];
-
         $origin = $request->header('Origin');
+
+        if (!in_array($origin, self::ALLOWED_ORIGINS)) {
+            return $request->getMethod() === 'OPTIONS' ? response('', 200) : $next($request);
+        }
 
         // Handle preflight OPTIONS request
         if ($request->getMethod() === 'OPTIONS') {
-            if (in_array($origin, $allowedOrigins)) {
-                return response('', 200)
-                    ->header('Access-Control-Allow-Origin', $origin)
-                    ->header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
-                    ->header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, Accept')
-                    ->header('Access-Control-Allow-Credentials', 'true')
-                    ->header('Access-Control-Max-Age', '86400');
-            }
+            return $this->addCorsHeaders(response('', 200), $origin)
+                ->header('Access-Control-Max-Age', '86400');
         }
 
-        $response = $next($request);
+        return $this->addCorsHeaders($next($request), $origin);
+    }
 
-        if (in_array($origin, $allowedOrigins)) {
-            return $response
-                ->header('Access-Control-Allow-Origin', $origin)
-                ->header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
-                ->header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, Accept')
-                ->header('Access-Control-Allow-Credentials', 'true');
+    /**
+     * Add CORS headers to response.
+     */
+    private function addCorsHeaders(Response $response, string $origin): Response
+    {
+        $response->header('Access-Control-Allow-Origin', $origin);
+
+        foreach (self::CORS_HEADERS as $header => $value) {
+            $response->header($header, $value);
         }
 
         return $response;

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\InvoiceStatus;
 use App\Enums\UserRole;
 use App\Models\Invoice;
 use App\Models\Organization;
@@ -68,7 +69,7 @@ class TestDataSeeder extends Seeder
                     'organization_id' => $organization->id,
                     'vendor_id' => $vendors[array_rand($vendors)]->id,
                     'amount' => fake()->randomFloat(2, 100, 50000),
-                    'status' => fake()->randomElement(['pending', 'paid', 'cancelled']),
+                    'status' => fake()->randomElement(InvoiceStatus::cases()),
                 ]);
             }
         }
