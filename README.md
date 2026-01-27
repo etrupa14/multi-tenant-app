@@ -67,9 +67,11 @@ cpras-app/
 - `make ssh engine` - SSH into backend container
 - `make ssh app` - SSH into frontend container
 - `make logs` - View all logs (follow mode)
-- `make logs-engine` - View backend logs
-- `make logs-app` - View frontend logs
-- `make seed` - Seed test data (10 orgs, 20 users)
+- `make logs engine` - View backend logs only
+- `make logs app` - View frontend logs only
+- `make logs all` - View all logs
+- `make seed` - Seed test data (10 orgs, 20 users, vendors, invoices)
+- `make db-fresh` - Drop database, recreate, run migrations + seed
 
 ### Testing
 - `make test engine` - Run all backend tests
