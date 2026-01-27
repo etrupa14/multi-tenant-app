@@ -27,6 +27,7 @@
 
 <script setup lang="ts">
 import type { InvoiceFilters } from '~/types/invoice'
+import { InvoiceStatusOptions } from '~/constants/enums'
 
 const emit = defineEmits<{
   filter: [filters: InvoiceFilters]
@@ -39,9 +40,7 @@ const filters = reactive<InvoiceFilters>({
 
 const statusOptions = [
   { value: '', label: 'All statuses' },
-  { value: 'pending', label: 'Pending' },
-  { value: 'paid', label: 'Paid' },
-  { value: 'cancelled', label: 'Cancelled' },
+  ...InvoiceStatusOptions,
 ]
 
 const handleVendorChange = (vendorId: number | null) => {

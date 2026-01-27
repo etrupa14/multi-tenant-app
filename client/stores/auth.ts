@@ -1,10 +1,11 @@
 import { defineStore } from 'pinia'
+import { UserRole, type UserRoleType } from '~/constants/enums'
 
 interface User {
   id: number
   name: string
   email: string
-  role: string
+  role: UserRoleType
   organization: {
     id: number
     name: string
@@ -26,8 +27,8 @@ export const useAuthStore = defineStore('auth', {
 
   getters: {
     isAuthenticated: (state) => !!state.token,
-    isAdmin: (state) => state.user?.role === 'admin',
-    isAccountant: (state) => state.user?.role === 'accountant',
+    isAdmin: (state) => state.user?.role === UserRole.ADMIN,
+    isAccountant: (state) => state.user?.role === UserRole.ACCOUNTANT,
   },
 
   actions: {

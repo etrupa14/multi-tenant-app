@@ -71,6 +71,7 @@
 <script setup lang="ts">
 import { Form, Field } from 'vee-validate'
 import type { InvoiceFormData } from '~/types/invoice'
+import { InvoiceStatus, InvoiceStatusOptions } from '~/constants/enums'
 
 interface Props {
   initialData?: Partial<InvoiceFormData>
@@ -92,7 +93,7 @@ const emit = defineEmits<{
 const form = reactive<InvoiceFormData>({
   vendor_id: props.initialData?.vendor_id || 0,
   amount: props.initialData?.amount || '',
-  status: props.initialData?.status || 'pending',
+  status: props.initialData?.status || InvoiceStatus.PENDING,
 })
 
 const initialVendor = computed(() => {
@@ -102,11 +103,7 @@ const initialVendor = computed(() => {
   return null
 })
 
-const statusOptions = [
-  { value: 'pending', label: 'Pending' },
-  { value: 'paid', label: 'Paid' },
-  { value: 'cancelled', label: 'Cancelled' },
-]
+const statusOptions = InvoiceStatusOptions
 
 // Watch for initialData changes (for edit mode)
 watch(() => props.initialData, (newData) => {

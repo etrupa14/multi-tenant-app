@@ -114,6 +114,14 @@ watch(() => props.initialVendor, (vendor) => {
   }
 }, { immediate: true })
 
+// Watch for modelValue changes (e.g., when parent clears the filter)
+watch(() => props.modelValue, (value) => {
+  if (value === null || value === undefined) {
+    selectedVendor.value = null
+    searchQuery.value = ''
+  }
+})
+
 const handleSearch = () => {
   if (searchTimeout) {
     clearTimeout(searchTimeout)

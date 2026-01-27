@@ -1,3 +1,5 @@
+import type { InvoiceStatusType } from '~/constants/enums'
+
 export interface Invoice {
   id: number
   vendor_id: number
@@ -8,7 +10,7 @@ export interface Invoice {
     contact_phone: string | null
   }
   amount: string
-  status: 'pending' | 'paid' | 'cancelled'
+  status: InvoiceStatusType
   organization?: {
     id: number
     name: string
@@ -20,7 +22,7 @@ export interface Invoice {
 export interface InvoiceFormData {
   vendor_id: number
   amount: number | string
-  status: 'pending' | 'paid' | 'cancelled'
+  status: InvoiceStatusType
 }
 
 export interface PaginatedResponse<T> {

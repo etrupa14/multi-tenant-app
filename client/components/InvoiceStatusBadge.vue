@@ -5,18 +5,16 @@
 </template>
 
 <script setup lang="ts">
+import type { InvoiceStatusType } from '~/constants/enums'
+import { InvoiceStatusVariant } from '~/constants/enums'
+
 interface Props {
-  status: 'pending' | 'paid' | 'cancelled'
+  status: InvoiceStatusType
 }
 
 const props = defineProps<Props>()
 
 const variant = computed(() => {
-  const variants: Record<string, 'warning' | 'success' | 'danger'> = {
-    pending: 'warning',
-    paid: 'success',
-    cancelled: 'danger',
-  }
-  return variants[props.status] || 'default'
+  return InvoiceStatusVariant[props.status] || 'default'
 })
 </script>
