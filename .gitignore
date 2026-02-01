@@ -87,3 +87,6 @@ coverage/
 
 # Testing
 .phpunit.cache
+
+# IDE
+.idea/
